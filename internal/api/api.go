@@ -39,6 +39,12 @@ type OrderGetResponse struct {
 
 // Inventory service
 
+type InventoryGetInventoryRequest struct{}
+
+type InventoryGetInventoryResponse struct {
+	Inventory int
+}
+
 type InventoryAddDeltaRequest struct {
 	Delta int
 }
@@ -56,6 +62,14 @@ type InventoryRollbackMessage struct {
 }
 
 // Loyalty service
+
+type LoyaltyGetBalanceRequest struct {
+	UserID uuid.UUID
+}
+
+type LoyaltyGetBalanceResponse struct {
+	Balance int
+}
 
 type LoyaltyAddDeltaRequest struct {
 	UserID uuid.UUID
@@ -77,6 +91,14 @@ type LoyaltyRollbackMessage struct {
 }
 
 // Billing service
+
+type BillingGetBalanceRequest struct {
+	UserID uuid.UUID
+}
+
+type BillingGetBalanceResponse struct {
+	Balance int
+}
 
 type BillingAddDeltaRequest struct {
 	UserID uuid.UUID

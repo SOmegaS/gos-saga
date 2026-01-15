@@ -11,6 +11,7 @@ import (
 )
 
 type BillingService interface {
+	GetBalance(ctx context.Context, request api.BillingGetBalanceRequest) (api.BillingGetBalanceResponse, error)
 	AddDelta(ctx context.Context, request api.BillingAddDeltaRequest) (api.BillingAddDeltaResponse, error)
 	Pay(ctx context.Context, request api.BillingPayRequest) (api.BillingPayResponse, error)
 }
@@ -25,6 +26,18 @@ var _ BillingService = &billingService{}
 
 type billingService struct {
 	balance atomicmap.AtomicMap[uuid.UUID, *atomic.Int64] // userID -> balance
+}
+
+func (b *billingService) GetBalance(
+	_ context.Context,
+	request api.BillingGetBalanceRequest,
+) (api.BillingGetBalanceResponse, error) {
+	balance, ok := b.balance.Get(request.UserID)
+	if !ok {
+		return api.BillingGetBalanceResponse{}, ErrUserNotFound
+	}
+
+	return api.BillingGetBalanceResponse{Balance: int(balance.Load())}, nil
 }
 
 func (b *billingService) AddDelta(_ context.Context, request api.BillingAddDeltaRequest) (api.BillingAddDeltaResponse, error) {

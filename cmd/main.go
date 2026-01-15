@@ -19,7 +19,7 @@ func main() {
 
 	userID := uuid.New()
 
-	_, _, _, orderService := setupServices(ctx, userID, 1, 1, 98)
+	orderService, _, _, _ := setupServices(ctx, userID, 1, 1, 98)
 
 	createResponse, err := orderService.Create(context.Background(), api.OrderCreateRequest{
 		UserID:       userID,
@@ -37,14 +37,14 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Println(getResponse)
+	fmt.Printf("%+v\n", getResponse)
 }
 
 func createServices() (
+	order.OrderService,
 	inventory.InventoryService,
 	loyalty.LoyaltyService,
 	billing.BillingService,
-	order.OrderService,
 ) {
 	inventoryRollbackQueue := make(chan api.InventoryRollbackMessage)
 	loyaltyRollbackQueue := make(chan api.LoyaltyRollbackMessage)
@@ -67,7 +67,7 @@ func createServices() (
 		loyaltyRollbackQueue,
 	)
 
-	return inventoryService, loyaltyService, billingService, orderService
+	return orderService, inventoryService, loyaltyService, billingService
 }
 
 func startServices(
@@ -86,12 +86,12 @@ func setupServices(
 	bonusCount int,
 	balance int,
 ) (
+	order.OrderService,
 	inventory.InventoryService,
 	loyalty.LoyaltyService,
 	billing.BillingService,
-	order.OrderService,
 ) {
-	inventoryService, loyaltyService, billingService, orderService := createServices()
+	orderService, inventoryService, loyaltyService, billingService := createServices()
 	startServices(ctx, inventoryService, loyaltyService)
 
 	_, err := inventoryService.AddDelta(ctx, api.InventoryAddDeltaRequest{
@@ -117,5 +117,5 @@ func setupServices(
 		log.Fatal(err)
 	}
 
-	return inventoryService, loyaltyService, billingService, orderService
+	return orderService, inventoryService, loyaltyService, billingService
 }

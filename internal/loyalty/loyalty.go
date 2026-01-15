@@ -12,6 +12,7 @@ import (
 )
 
 type LoyaltyService interface {
+	GetBalance(ctx context.Context, request api.LoyaltyGetBalanceRequest) (api.LoyaltyGetBalanceResponse, error)
 	AddDelta(ctx context.Context, request api.LoyaltyAddDeltaRequest) (api.LoyaltyAddDeltaResponse, error)
 	Deduct(ctx context.Context, request api.LoyaltyDeductRequest) (api.LoyaltyDeductResponse, error)
 
@@ -33,6 +34,15 @@ type loyaltyService struct {
 	balance atomicmap.AtomicMap[uuid.UUID, *atomic.Int64]
 
 	rollbackQueue chan api.LoyaltyRollbackMessage
+}
+
+func (l *loyaltyService) GetBalance(_ context.Context, request api.LoyaltyGetBalanceRequest) (api.LoyaltyGetBalanceResponse, error) {
+	balance, ok := l.balance.Get(request.UserID)
+	if !ok {
+		return api.LoyaltyGetBalanceResponse{}, ErrUserNotFound
+	}
+
+	return api.LoyaltyGetBalanceResponse{Balance: int(balance.Load())}, nil
 }
 
 func (l *loyaltyService) AddDelta(_ context.Context, request api.LoyaltyAddDeltaRequest) (api.LoyaltyAddDeltaResponse, error) {

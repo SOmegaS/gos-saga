@@ -8,6 +8,7 @@ import (
 )
 
 type InventoryService interface {
+	GetInventory(ctx context.Context, request api.InventoryGetInventoryRequest) (api.InventoryGetInventoryResponse, error)
 	AddDelta(ctx context.Context, request api.InventoryAddDeltaRequest) (api.InventoryAddDeltaResponse, error)
 	Reserve(ctx context.Context, request api.InventoryReserveRequest) (api.InventoryReserveResponse, error)
 
@@ -29,6 +30,13 @@ type inventoryService struct {
 	inventory atomic.Int64
 
 	rollbackQueue chan api.InventoryRollbackMessage
+}
+
+func (i *inventoryService) GetInventory(
+	_ context.Context,
+	request api.InventoryGetInventoryRequest,
+) (api.InventoryGetInventoryResponse, error) {
+	return api.InventoryGetInventoryResponse{Inventory: int(i.inventory.Load())}, nil
 }
 
 func (i *inventoryService) AddDelta(_ context.Context, request api.InventoryAddDeltaRequest) (api.InventoryAddDeltaResponse, error) {

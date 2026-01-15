@@ -79,6 +79,10 @@ func (o *orderService) Create(ctx context.Context, request api.OrderCreateReques
 		order.Status = OrderStatusCancelled
 		o.orders.Save(order)
 
+		o.inventoryRollbackQueue <- api.InventoryRollbackMessage{
+			ProductCount: order.ProductCount,
+		}
+
 		return api.OrderCreateResponse{}, err
 	}
 
@@ -92,6 +96,14 @@ func (o *orderService) Create(ctx context.Context, request api.OrderCreateReques
 	if err != nil {
 		order.Status = OrderStatusCancelled
 		o.orders.Save(order)
+
+		o.inventoryRollbackQueue <- api.InventoryRollbackMessage{
+			ProductCount: order.ProductCount,
+		}
+		o.loyaltyRollbackQueue <- api.LoyaltyRollbackMessage{
+			UserID:     order.UserID,
+			BonusCount: order.BonusCount,
+		}
 
 		return api.OrderCreateResponse{}, err
 	}
